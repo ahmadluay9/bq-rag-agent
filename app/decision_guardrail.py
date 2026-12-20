@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 DECISION_MODEL = "gemini-decision-2"
 OUT_OF_SCOPE_THRESHOLD = 0.70
 RESET_SCOPE_THRESHOLD = 0.75
+GROUNDING_THRESHOLD = 0.50
 
 GUARDRAIL_QUESTIONS = {
     "is_out_of_scope": Binary(
@@ -39,6 +40,25 @@ GUARDRAIL_QUESTIONS = {
         )
     ),
 }
+
+GROUNDING_QUESTIONS = {
+    "is_grounded": Binary(
+        instructions=(
+            "Apakah seluruh klaim prosedural, nomor SOP, SLA, dan sitasi pada "
+            "draf jawaban didukung oleh dokumen sumber SOP yang diberikan tanpa mengarang fakta?"
+        )
+    ),
+}
+
+
+@dataclass(frozen=True)
+class GroundingCheckResult:
+    is_grounded_prob: float
+    error: str | None = None
+
+    @property
+    def is_grounded(self) -> bool:
+        return self.is_grounded_prob >= GROUNDING_THRESHOLD
 
 
 @dataclass(frozen=True)
@@ -113,3 +133,30 @@ async def evaluate_request_guardrail(
     except Exception as exc:
         logger.warning("GeminiDecisionsClassifier gagal (fallback ke ekstraksi terstruktur): %s", exc)
         return DecisionGuardrailResult(0.0, 0.0, 0.0, error=str(exc))
+
+
+async def evaluate_grounding_check(
+    source_context: str,
+    draft_answer: str,
+    classifier: GeminiDecisionsClassifier | None = None,
+) -> GroundingCheckResult:
+    """Verify answer grounding against retrieved SOP context with GeminiDecisionsClassifier (0 output tokens)."""
+    ctx_clean = (source_context or "").strip()
+    ans_clean = (draft_answer or "").strip()
+    if not ctx_clean or not ans_clean:
+        return GroundingCheckResult(0.0)
+
+    combined = f"=== SUMBER DOKUMEN SOP ===\n{ctx_clean[:12000]}\n\n=== DRAF JAWABAN ===\n{ans_clean[:4000]}"
+    try:
+        clf = classifier or _get_classifier()
+        response = await clf.classify(
+            input=combined,
+            questions=GROUNDING_QUESTIONS,
+        )
+        answers = response.answers or {}
+        return GroundingCheckResult(
+            is_grounded_prob=_extract_binary_prob(answers.get("is_grounded")),
+        )
+    except Exception as exc:
+        logger.warning("Verifikasi grounding GeminiDecisionsClassifier gagal (dilewati): %s", exc)
+        return GroundingCheckResult(1.0, error=str(exc))

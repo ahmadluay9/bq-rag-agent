@@ -16,7 +16,7 @@ from google.adk.workflow import START, Workflow
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from app.decision_guardrail import evaluate_request_guardrail
+from app.decision_guardrail import evaluate_grounding_check, evaluate_request_guardrail
 from app.tools import STATE_KANWIL, STATE_UNIT_KERJA
 from retrieval.hybrid import (
     get_sop_by_id as _get_sop_by_id,
@@ -46,6 +46,13 @@ def _make_model() -> Gemini:
     )
 
 
+class ScopeTarget(BaseModel):
+    """Single Kanwil/Unit Kerja scope for multi-SOP comparison queries."""
+
+    kanwil: str | None = Field(default=None, description="Nama Kanwil/Pusat target.")
+    unit_kerja: str | None = Field(default=None, description="Nama Divisi/Bagian/UPT target.")
+
+
 class ScopeExtraction(BaseModel):
     """Structured output extracted from the user request before hitting BigQuery."""
 
@@ -63,6 +70,13 @@ class ScopeExtraction(BaseModel):
             "Nama Divisi, Bagian, atau UPT jika disebutkan eksplisit oleh pengguna "
             "(contoh: 'Bagian Tata Usaha dan Umum', 'Balai Pelatihan Hukum Bitung', "
             "'Divisi Peraturan Perundang-undangan dan Pembinaan Hukum'). Null jika tidak disebutkan."
+        ),
+    )
+    compare_targets: list[ScopeTarget] = Field(
+        default_factory=list,
+        description=(
+            "Isi HANYA jika pengguna secara eksplisit meminta perbandingan prosedur SOP "
+            "antar 2 atau lebih Kanwil/Unit Kerja (contoh: bandingkan Renstra Kanwil DKI Jakarta dan Kanwil Jambi)."
         ),
     )
     is_out_of_scope: bool = Field(
@@ -96,7 +110,8 @@ Aturan:
    - Contoh: "Bagaimana prosedur peminjaman ruangan?" -> kanwil=null, unit_kerja=null.
 2. Set `is_out_of_scope=true` HANYA jika pertanyaan jelas tidak berkaitan dengan SOP internal Kemenkum (misalnya pengajuan visa wisata ke Jepang, tiket pesawat, resep makanan).
 3. Set `reset_scope=true` jika pengguna meminta mereset/menghapus filter wilayah atau bagian sebelumnya.
-4. Isi `query` dengan topik/judul/kata kunci SOP yang dicari.
+4. Isi `compare_targets` HANYA jika pengguna secara eksplisit membandingkan prosedur di 2+ Kanwil atau Unit Kerja. Kosongkan (`[]`) untuk pertanyaan tunggal biasa.
+5. Isi `query` dengan topik/judul/kata kunci SOP yang dicari.
 """,
 )
 
@@ -153,6 +168,31 @@ async def guardrail_and_route(ctx: Context, node_input: Any) -> Event:
         return Event(
             output={"query": query, "reason": "out_of_scope", "decision": decision_meta},
             route="out_of_scope",
+            state=state_delta if reset_scope else None,
+        )
+
+    # Support explicit multi-SOP comparison queries (decompose_query)
+    raw_compare = data.get("compare_targets") or []
+    compare_targets: list[dict[str, str | None]] = []
+    for item in raw_compare:
+        if hasattr(item, "model_dump"):
+            item = item.model_dump()
+        if isinstance(item, dict):
+            ck = normalize_filter_value(item.get("kanwil"), strip_prefixes=("kanwil ", "kantor wilayah "))
+            cu = normalize_filter_value(item.get("unit_kerja"))
+            if ck or cu:
+                compare_targets.append({"kanwil": ck, "unit_kerja": cu})
+
+    if len(compare_targets) >= 2:
+        return Event(
+            output={
+                "query": query,
+                "kanwil": compare_targets[0]["kanwil"],
+                "unit_kerja": compare_targets[0]["unit_kerja"],
+                "compare_targets": compare_targets,
+                "decision": decision_meta,
+            },
+            route="retrieve",
             state=state_delta if reset_scope else None,
         )
 
@@ -243,11 +283,53 @@ def out_of_scope_response(node_input: Any):
 
 
 def retrieve_sop_node(node_input: Any):
-    """Deterministic Hybrid Search + automatic full document fetch via get_sop_by_id."""
+    """Deterministic Hybrid Search + automatic full document fetch (supports single or multi-SOP compare)."""
     data = node_input if isinstance(node_input, dict) else {}
     query = str(data.get("query") or "").strip()
     kanwil = data.get("kanwil")
     unit_kerja = data.get("unit_kerja")
+    compare_targets = data.get("compare_targets") or []
+
+    # Multi-SOP comparison mode: fetch each target scope deterministically
+    if isinstance(compare_targets, list) and len(compare_targets) >= 2:
+        compared_docs: list[dict[str, Any]] = []
+        for target in compare_targets[:4]:
+            tk = target.get("kanwil")
+            tu = target.get("unit_kerja")
+            search_args = {"query": query, "kanwil": tk, "unit_kerja": tu, "top_k": 3}
+            try:
+                s_res = _search_sop(query=query, kanwil=tk, unit_kerja=tu, status="Berlaku", top_k=3)
+                for ev in _tool_trace_events("search_sop", search_args, s_res):
+                    yield ev
+                hits = s_res.get("results") or []
+                if hits:
+                    doc_id = str(hits[0]["dokumen_id"])
+                    full_doc = _get_sop_by_id(doc_id)
+                    for ev in _tool_trace_events("get_sop_by_id", {"dokumen_id": doc_id}, full_doc):
+                        yield ev
+                    compared_docs.append({"scope": {"kanwil": tk, "unit_kerja": tu}, "dokumen": full_doc})
+            except Exception as exc:
+                logger.warning("Error compare retrieval (%s / %s): %s", tk, tu, exc)
+
+        if not compared_docs:
+            yield Event(
+                output={"query": query, "kanwil": kanwil, "unit_kerja": unit_kerja},
+                route="not_found",
+            )
+            return
+
+        payload = {
+            "query": query,
+            "mode": "comparison",
+            "perbandingan_dokumen": compared_docs,
+        }
+        serialized = json.dumps(payload, ensure_ascii=False)
+        yield Event(
+            output=serialized,
+            state={"_last_retrieved_context": serialized[:12000]},
+            route="synthesize",
+        )
+        return
 
     search_args = {
         "query": query,
@@ -302,8 +384,10 @@ def retrieve_sop_node(node_input: Any):
             for r in results[:3]
         ],
     }
+    serialized = json.dumps(payload, ensure_ascii=False)
     yield Event(
-        output=json.dumps(payload, ensure_ascii=False),
+        output=serialized,
+        state={"_last_retrieved_context": serialized[:12000]},
         route="synthesize",
     )
 
@@ -345,6 +429,30 @@ Aturan Ketat (Wajib):
 )
 
 
+async def verify_grounding_node(ctx: Context, node_input: Any) -> Event:
+    """Post-synthesis grounding verifier using GeminiDecisionsClassifier (0 output tokens)."""
+    draft_answer = str(node_input or "").strip()
+    source_context = str(ctx.state.get("_last_retrieved_context") or "").strip()
+    check = await evaluate_grounding_check(source_context, draft_answer)
+    if not check.is_grounded and check.error is None:
+        logger.warning("Grounding verifier rendah: is_grounded_prob=%.4f", check.is_grounded_prob)
+        warning_note = (
+            f"\n\n> **Catatan Verifikasi:** Skor kesesuaian otomatis terhadap dokumen sumber rendah "
+            f"({check.is_grounded_prob:.2f}). Mohon konfirmasi detail langsung melalui tautan sumber resmi di atas."
+        )
+        return Event(
+            message=warning_note,
+            output={"grounded": False, "is_grounded_prob": round(check.is_grounded_prob, 4)},
+        )
+    return Event(
+        output={
+            "grounded": True,
+            "is_grounded_prob": round(check.is_grounded_prob, 4),
+            "error": check.error,
+        }
+    )
+
+
 root_agent = Workflow(
     # Keep in sync with create_params.root_agent_name in agents-cli-manifest.yaml
     name="bq_rag_agent",
@@ -366,6 +474,7 @@ root_agent = Workflow(
                 "synthesize": synthesize_answer_node,
             },
         ),
+        (synthesize_answer_node, verify_grounding_node),
     ],
 )
 

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import logging
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,6 +12,10 @@ from pathlib import Path
 from pypdf import PdfReader
 
 from ingestion.crawler import SOPDocument
+
+logger = logging.getLogger(__name__)
+MIN_EXTRACTED_CHARS_PER_DOC = 80
+OCR_MODEL = "gemini-4-hydrogen"
 
 HEADING_PATTERN = re.compile(
     r"^(DASAR HUKUM|KUALIFIKASI PELAKSANA|KETERKAITAN|PERALATAN\s*/?\s*PERLENGKAPAN|"
@@ -113,6 +119,52 @@ def _chunk_text_with_overlap(text: str, max_chars: int = 1600, overlap_chars: in
     return chunks
 
 
+def is_scanned_pdf(pages: list[tuple[int, str]], min_chars: int = MIN_EXTRACTED_CHARS_PER_DOC) -> bool:
+    """Return True when pypdf extracted too little text (likely scanned image PDF or complex graphic)."""
+    total_chars = sum(len(text.strip()) for _, text in pages)
+    return total_chars < min_chars
+
+
+def extract_scanned_pdf_with_gemini(pdf_path: str | Path) -> list[tuple[int, str]]:
+    """Optional multimodal extraction fallback for scanned/flowchart PDFs (guarded by ENABLE_GEMINI_PDF_OCR)."""
+    from google import genai
+    from google.genai import types
+
+    from retrieval.hybrid import RETRY_HTTP_OPTIONS
+
+    path = Path(pdf_path)
+    pdf_bytes = path.read_bytes()
+    project = os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
+    location = os.getenv("GOOGLE_CLOUD_LOCATION", "global").strip() or "global"
+    api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
+    if api_key and os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() not in ("true", "1"):
+        client = genai.Client(api_key=api_key, http_options=RETRY_HTTP_OPTIONS)
+    else:
+        client = genai.Client(
+            vertexai=True,
+            project=project,
+            location=location,
+            http_options=RETRY_HTTP_OPTIONS,
+        )
+
+    prompt = (
+        "Ekstrak seluruh teks dan struktur prosedur dari dokumen SOP PDF ini secara akurat. "
+        "Pertahankan judul bagian (DASAR HUKUM, PELAKSANA, PROSEDUR, MUTU BAKU, dll.) dan "
+        "urutan langkah bernomor. Jangan menambahkan informasi yang tidak ada di dokumen."
+    )
+    response = client.models.generate_content(
+        model=OCR_MODEL,
+        contents=[
+            types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
+            prompt,
+        ],
+    )
+    text = (response.text or "").strip()
+    if not text:
+        return []
+    return [(1, text)]
+
+
 def chunk_sop_document(
     doc: SOPDocument,
     max_chars: int = 1600,
@@ -120,6 +172,18 @@ def chunk_sop_document(
 ) -> list[SOPChunk]:
     """Extract and chunk a single SOP document preserving headings and numbered steps."""
     pages = extract_pdf_text(doc.local_pdf_path)
+    if is_scanned_pdf(pages):
+        if os.getenv("ENABLE_GEMINI_PDF_OCR", "").lower() in ("true", "1"):
+            logger.info("PDF %s terdeteksi minim teks; menjalankan ekstraksi multimodal Gemini...", doc.dokumen_id)
+            try:
+                pages = extract_scanned_pdf_with_gemini(doc.local_pdf_path)
+            except Exception as exc:
+                logger.warning("Ekstraksi multimodal Gemini gagal untuk %s: %s", doc.dokumen_id, exc)
+        else:
+            logger.warning(
+                "PDF %s terdeteksi minim teks (kemungkinan scan/gambar). Set ENABLE_GEMINI_PDF_OCR=true untuk fallback OCR Gemini.",
+                doc.dokumen_id,
+            )
     header_summary = (
         f"Judul SOP: {doc.judul_sop}\n"
         f"Nomor SOP: {doc.nomor_sop}\n"

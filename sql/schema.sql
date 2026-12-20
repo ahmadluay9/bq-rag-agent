@@ -31,6 +31,24 @@ CREATE TABLE IF NOT EXISTS `{PROJECT_ID}.{DATASET}.{TABLE}` (
 )
 CLUSTER BY kanwil, unit_kerja, status;
 
+-- Tabel audit untuk sinkronisasi berkala (delta sync, lifecycle soft-delete, dan monitoring alert)
+CREATE TABLE IF NOT EXISTS `{PROJECT_ID}.{DATASET}.ingestion_runs` (
+  run_id STRING NOT NULL OPTIONS(description = 'ID unik eksekusi pipeline ingestion'),
+  started_at TIMESTAMP NOT NULL OPTIONS(description = 'Waktu mulai eksekusi'),
+  finished_at TIMESTAMP OPTIONS(description = 'Waktu selesai eksekusi'),
+  mode STRING NOT NULL OPTIONS(description = 'local atau remote'),
+  docs_checked INT64 NOT NULL OPTIONS(description = 'Jumlah dokumen SOP diperiksa dari sumber'),
+  docs_new_or_updated INT64 NOT NULL OPTIONS(description = 'Jumlah dokumen dengan chunk baru/berubah'),
+  docs_deprecated INT64 NOT NULL OPTIONS(description = 'Jumlah dokumen ditandai Tidak Berlaku (soft-delete)'),
+  chunks_merged INT64 NOT NULL OPTIONS(description = 'Jumlah chunk yang di-MERGE ke tabel utama'),
+  circuit_breaker_triggered BOOL NOT NULL OPTIONS(description = 'True jika soft-delete dibatalkan oleh circuit breaker'),
+  status STRING NOT NULL OPTIONS(description = 'SUCCESS, NO_CHANGES, SKIPPED_CIRCUIT_BREAKER, atau FAILED'),
+  error_message STRING OPTIONS(description = 'Pesan error jika eksekusi gagal')
+)
+OPTIONS (
+  description = 'Riwayat audit eksekusi sinkronisasi SOP Kemenkum'
+);
+
 -- SEARCH INDEX untuk pencarian leksikal/kata kunci (kode SOP, aplikasi, formulir, regulasi, SLA)
 CREATE SEARCH INDEX IF NOT EXISTS `idx_{TABLE}_search`
 ON `{PROJECT_ID}.{DATASET}.{TABLE}` (

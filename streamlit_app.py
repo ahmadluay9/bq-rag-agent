@@ -17,7 +17,7 @@ load_dotenv()
 
 DEFAULT_AGENT_RUNTIME_URL = os.getenv(
     "AGENT_RUNTIME_URL",
-    "https://asia-southeast2-aiplatform.googleapis.com/reasoningEngines/v1/projects/158103152291/locations/asia-southeast2/reasoningEngines/306895685544837120/api",
+    "https://asia-southeast2-aiplatform.googleapis.com/reasoningEngines/v1/projects/158103152291/locations/asia-southeast2/reasoningEngines/3463919024331554816/api",
 ).rstrip("/")
 DEFAULT_APP_NAME = os.getenv("AGENT_APP_NAME", "app")
 

@@ -8,6 +8,7 @@ import logging
 import os
 import uuid
 from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,92 @@ logger = logging.getLogger(__name__)
 
 EMBED_BATCH_SIZE = 32
 CHECKPOINT_FILE = DEFAULT_RAW_DIR / "embeddings_checkpoint.json"
+DEFAULT_CIRCUIT_BREAKER_MIN_RATIO = 0.5
+
+
+def evaluate_circuit_breaker(
+    crawled_count: int,
+    active_count: int,
+    min_ratio: float = DEFAULT_CIRCUIT_BREAKER_MIN_RATIO,
+) -> tuple[bool, str]:
+    """Prevent mass soft-delete if crawl output suddenly drops to 0 or below min_ratio."""
+    if crawled_count == 0 and active_count > 0:
+        return True, f"Circuit breaker: hasil crawl 0 dokumen sementara ada {active_count} dokumen aktif."
+    if active_count > 0 and (crawled_count / active_count) < min_ratio:
+        return (
+            True,
+            f"Circuit breaker: hasil crawl turun drastis ({crawled_count}/{active_count} < {min_ratio:.0%}).",
+        )
+    return False, ""
+
+
+def fetch_active_document_ids(bq_client: bigquery.Client, cfg: RetrievalConfig) -> set[str]:
+    """Fetch distinct dokumen_id values currently marked Berlaku in BigQuery."""
+    sql = f"""
+    SELECT DISTINCT dokumen_id
+    FROM `{cfg.full_table_id}`
+    WHERE LOWER(COALESCE(status, 'berlaku')) = 'berlaku'
+    """
+    try:
+        job = bq_client.query(sql, location=cfg.bq_location)
+        return {str(r.dokumen_id) for r in job.result()}
+    except Exception as exc:
+        logger.warning("Tidak bisa membaca daftar dokumen aktif: %s", exc)
+        return set()
+
+
+def soft_delete_removed_documents(
+    bq_client: bigquery.Client,
+    cfg: RetrievalConfig,
+    removed_ids: list[str],
+) -> int:
+    """Mark removed SOP documents as 'Tidak Berlaku' using a parameterized BigQuery UPDATE."""
+    if not removed_ids:
+        return 0
+    sql = f"""
+    UPDATE `{cfg.full_table_id}`
+    SET status = 'Tidak Berlaku',
+        updated_at = CURRENT_TIMESTAMP()
+    WHERE dokumen_id IN UNNEST(@removed_ids)
+      AND LOWER(COALESCE(status, 'berlaku')) = 'berlaku'
+    """
+    job_config = bigquery.QueryJobConfig(
+        query_parameters=[bigquery.ArrayQueryParameter("removed_ids", "STRING", sorted(removed_ids))]
+    )
+    job = bq_client.query(sql, job_config=job_config, location=cfg.bq_location)
+    job.result()
+    logger.info("Soft-delete selesai untuk %d dokumen: %s", len(removed_ids), sorted(removed_ids))
+    return len(removed_ids)
+
+
+def record_ingestion_run(
+    bq_client: bigquery.Client,
+    cfg: RetrievalConfig,
+    summary: dict[str, Any],
+) -> None:
+    """Record execution metadata into BigQuery ingestion_runs audit table."""
+    runs_table_id = f"{cfg.project_id}.{cfg.dataset}.ingestion_runs"
+    row = {
+        "run_id": summary["run_id"],
+        "started_at": summary["started_at"],
+        "finished_at": summary["finished_at"],
+        "mode": summary["mode"],
+        "docs_checked": int(summary["docs_checked"]),
+        "docs_new_or_updated": int(summary["docs_new_or_updated"]),
+        "docs_deprecated": int(summary["docs_deprecated"]),
+        "chunks_merged": int(summary["chunks_merged"]),
+        "circuit_breaker_triggered": bool(summary["circuit_breaker_triggered"]),
+        "status": summary["status"],
+        "error_message": summary.get("error_message"),
+    }
+    try:
+        errors = bq_client.insert_rows_json(runs_table_id, [row])
+        if errors:
+            logger.warning("Gagal mencatat ingestion_runs: %s", errors)
+        else:
+            logger.info("Audit run tercatat di %s (status=%s).", runs_table_id, row["status"])
+    except Exception as exc:
+        logger.warning("Tidak bisa menulis ke %s: %s", runs_table_id, exc)
 
 
 def init_schema(bq_client: bigquery.Client, cfg: RetrievalConfig) -> None:
@@ -205,42 +292,101 @@ def run_pipeline(
     max_docs: int = MAX_DOCUMENTS,
     local_only: bool = False,
     do_init_schema: bool = True,
-) -> dict[str, int]:
+    enable_soft_delete: bool = False,
+    min_crawl_ratio: float = DEFAULT_CIRCUIT_BREAKER_MIN_RATIO,
+) -> dict[str, Any]:
     cfg = RetrievalConfig.from_env()
     bq_client = bigquery.Client(project=cfg.project_id, location=cfg.bq_location)
+    run_id = uuid.uuid4().hex
+    started_at = datetime.now(timezone.utc).isoformat()
+    mode = "local" if local_only else "remote"
 
-    if do_init_schema:
-        init_schema(bq_client, cfg)
+    summary: dict[str, Any] = {
+        "run_id": run_id,
+        "started_at": started_at,
+        "finished_at": started_at,
+        "mode": mode,
+        "docs_checked": 0,
+        "docs_new_or_updated": 0,
+        "docs_deprecated": 0,
+        "chunks_merged": 0,
+        "circuit_breaker_triggered": False,
+        "status": "SUCCESS",
+        "error_message": None,
+        # Backwards-compatible keys
+        "documents": 0,
+        "total_chunks": 0,
+        "merged": 0,
+    }
 
-    docs = load_local_manifest() if local_only else crawl_sop_documents(max_docs=max_docs)
-    logger.info("Memproses %d dokumen SOP...", len(docs))
+    try:
+        if do_init_schema:
+            init_schema(bq_client, cfg)
 
-    all_chunks: list[SOPChunk] = []
-    for doc in docs:
-        doc_chunks = chunk_sop_document(doc)
-        all_chunks.extend(doc_chunks)
-    logger.info("Total chunk dihasilkan: %d", len(all_chunks))
+        docs = load_local_manifest() if local_only else crawl_sop_documents(max_docs=max_docs)
+        summary["docs_checked"] = len(docs)
+        summary["documents"] = len(docs)
+        logger.info("Memproses %d dokumen SOP...", len(docs))
 
-    existing_hashes = fetch_existing_hashes(bq_client, cfg)
-    changed_chunks = [
-        ch
-        for ch in all_chunks
-        if existing_hashes.get((ch.dokumen_id, ch.chunk_index)) != ch.content_hash
-    ]
-    logger.info("Chunk baru/berubah untuk di-index: %d (skip unchanged: %d)", len(changed_chunks), len(all_chunks) - len(changed_chunks))
+        # Circuit breaker check before any destructive lifecycle action
+        crawled_ids = {str(d.dokumen_id) for d in docs}
+        if enable_soft_delete:
+            active_ids = fetch_active_document_ids(bq_client, cfg)
+            tripped, reason = evaluate_circuit_breaker(len(docs), len(active_ids), min_ratio=min_crawl_ratio)
+            if tripped:
+                logger.error("%s Soft-delete dibatalkan.", reason)
+                summary["circuit_breaker_triggered"] = True
+                summary["status"] = "SKIPPED_CIRCUIT_BREAKER"
+                summary["error_message"] = reason
+                return summary
+            removed_ids = sorted(active_ids - crawled_ids)
+            if removed_ids:
+                summary["docs_deprecated"] = soft_delete_removed_documents(bq_client, cfg, removed_ids)
 
-    if not changed_chunks:
-        return {"documents": len(docs), "total_chunks": len(all_chunks), "merged": 0}
+        all_chunks: list[SOPChunk] = []
+        for doc in docs:
+            doc_chunks = chunk_sop_document(doc)
+            all_chunks.extend(doc_chunks)
+        summary["total_chunks"] = len(all_chunks)
+        logger.info("Total chunk dihasilkan: %d", len(all_chunks))
 
-    embeddings = batch_embed_chunks(changed_chunks, cfg)
-    rows: list[dict[str, Any]] = []
-    for ch in changed_chunks:
-        row = asdict(ch)
-        row["embedding"] = embeddings[ch.content_hash]
-        rows.append(row)
+        existing_hashes = fetch_existing_hashes(bq_client, cfg)
+        changed_chunks = [
+            ch
+            for ch in all_chunks
+            if existing_hashes.get((ch.dokumen_id, ch.chunk_index)) != ch.content_hash
+        ]
+        changed_doc_ids = {ch.dokumen_id for ch in changed_chunks}
+        summary["docs_new_or_updated"] = len(changed_doc_ids)
+        logger.info(
+            "Chunk baru/berubah untuk di-index: %d (skip unchanged: %d)",
+            len(changed_chunks),
+            len(all_chunks) - len(changed_chunks),
+        )
 
-    merge_chunks_to_bigquery(bq_client, cfg, rows)
-    return {"documents": len(docs), "total_chunks": len(all_chunks), "merged": len(rows)}
+        if not changed_chunks:
+            if summary["docs_deprecated"] == 0:
+                summary["status"] = "NO_CHANGES"
+            return summary
+
+        embeddings = batch_embed_chunks(changed_chunks, cfg)
+        rows: list[dict[str, Any]] = []
+        for ch in changed_chunks:
+            row = asdict(ch)
+            row["embedding"] = embeddings[ch.content_hash]
+            rows.append(row)
+
+        merge_chunks_to_bigquery(bq_client, cfg, rows)
+        summary["chunks_merged"] = len(rows)
+        summary["merged"] = len(rows)
+        return summary
+    except Exception as exc:
+        summary["status"] = "FAILED"
+        summary["error_message"] = str(exc)[:1000]
+        raise
+    finally:
+        summary["finished_at"] = datetime.now(timezone.utc).isoformat()
+        record_ingestion_run(bq_client, cfg, summary)
 
 
 def main() -> None:
@@ -248,12 +394,25 @@ def main() -> None:
     parser.add_argument("--max-docs", type=int, default=MAX_DOCUMENTS, help="Maksimum jumlah dokumen SOP (default: 10)")
     parser.add_argument("--local-only", action="store_true", help="Gunakan manifest dan PDF lokal di data/raw/")
     parser.add_argument("--skip-schema", action="store_true", help="Lewati eksekusi DDL sql/schema.sql")
+    parser.add_argument(
+        "--sync-lifecycle",
+        action="store_true",
+        help="Aktifkan soft-delete dokumen yang hilang dari sumber (dilindungi circuit breaker)",
+    )
+    parser.add_argument(
+        "--min-crawl-ratio",
+        type=float,
+        default=DEFAULT_CIRCUIT_BREAKER_MIN_RATIO,
+        help="Batas rasio minimum hasil crawl dibanding dokumen aktif sebelum circuit breaker aktif (default: 0.5)",
+    )
     args = parser.parse_args()
 
     stats = run_pipeline(
         max_docs=args.max_docs,
         local_only=args.local_only,
         do_init_schema=not args.skip_schema,
+        enable_soft_delete=args.sync_lifecycle,
+        min_crawl_ratio=args.min_crawl_ratio,
     )
     logger.info("Selesai! Statistik: %s", stats)
 

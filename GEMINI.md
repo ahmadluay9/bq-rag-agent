@@ -16,7 +16,7 @@ This project is an **Enterprise RAG & Document Intelligence Agent** for Standard
 ## 2. Core Principles & Architecture
 - **Hybrid RAG directly in BigQuery:** Combine *lexical/keyword search* (BigQuery `SEARCH` with `SEARCH INDEX` for SOP codes, application names, form names, regulation numbers, and SLAs) and *semantic vector search* (BigQuery `VECTOR_SEARCH` over `gemini-embedding-001` embeddings with `VECTOR INDEX` for natural-language procedural queries) using **Reciprocal Rank Fusion (RRF)** in SQL/Python.
 - **Strict Metadata Filtering & Session State (Mandatory):** Kemenkum's structure is hierarchical (`Kementerian -> Kanwil -> Divisi/Bagian/UPT`). Identical SOP titles can have different procedures, officials, or applications across regions. Filter strictly by `kanwil`, `unit_kerja`, and `status`, and persist active scope in ADK session state (`state_delta`).
-- **Deterministic ADK Workflow + Calibrated Guardrails:** Use a graph `Workflow` (`START -> extract_scope -> guardrail_and_route -> [out_of_scope | clarify | retrieve -> (not_found | synthesize)]`) with hard Python guardrails backed by `GeminiDecisionsClassifier` (`gemini-decision-2`) and explicit ADK `function_call`/`function_response` trace events (`_tool_trace_events`) so every deterministic BigQuery call is observable in MLflow and Vertex Evaluation Service.
+- **Deterministic ADK Workflow + Calibrated Guardrails:** Use a graph `Workflow` (`START -> extract_scope -> guardrail_and_route -> [out_of_scope | clarify | retrieve -> (not_found | synthesize -> verify_grounding)]`) with hard Python guardrails backed by `GeminiDecisionsClassifier` (`gemini-decision-2`) and explicit ADK `function_call`/`function_response` trace events (`_tool_trace_events`) so every deterministic BigQuery call is observable in MLflow and Vertex Evaluation Service.
 
 ## 3. Suggested Project Structure
 ```text
@@ -62,11 +62,13 @@ kemenkum-sop-rag/
 
 ## 5. `google-adk` Workflow & Guardrail Contract
 Use `google.adk.workflow.Workflow` with `gemini-3.5-flash-lite` (configured with `retry_options`: `google.genai.types.HttpRetryOptions` on HTTP 429/5xx) and `GeminiDecisionsClassifier` (`google.adk.labs.classifiers`, model `gemini-decision-2`) for fast zero-output-token routing guardrails:
-- `extract_scope` (`LlmAgent`, `output_schema=ScopeExtraction`) — extracts `query`, `kanwil`, `unit_kerja`, `is_out_of_scope`, and `reset_scope`.
-- `guardrail_and_route` (async hard guardrail) — combines `GeminiDecisionsClassifier` (`Binary` questions: `is_out_of_scope`, `has_kanwil_or_unit`, `reset_scope`) with active session state (`kanwil`, `unit_kerja`) to route strictly to `out_of_scope`, `clarify`, or `retrieve`.
-- `retrieve_sop_node` — runs parameterized Hybrid Search (`search_sop`) + full document fetch (`get_sop_by_id`) and emits ADK `function_call`/`function_response` trace events for observability & evaluation.
+- `extract_scope` (`LlmAgent`, `output_schema=ScopeExtraction`) — extracts `query`, `kanwil`, `unit_kerja`, `compare_targets`, `is_out_of_scope`, and `reset_scope`.
+- `guardrail_and_route` (async hard guardrail) — combines `GeminiDecisionsClassifier` (`Binary` questions: `is_out_of_scope`, `has_kanwil_or_unit`, `reset_scope`) with active session state (`kanwil`, `unit_kerja`) to route strictly to `out_of_scope`, `clarify`, or `retrieve` (supports explicit multi-SOP comparison via `compare_targets`).
+- `retrieve_sop_node` — runs parameterized Hybrid Search (`search_sop`) + full document fetch (`get_sop_by_id`) for single or comparison scopes and emits ADK `function_call`/`function_response` trace events for observability & evaluation.
 - `synthesize_answer` (`LlmAgent`) — answers strictly from retrieved JSON in Bahasa Indonesia with a separate `Daftar Pelaksana` section (never infer per-step actor labels from PDF headers) and complete citations.
+- `verify_grounding_node` (async post-synthesis verifier) — checks answer grounding against retrieved source context using `GeminiDecisionsClassifier` (`gemini-decision-2`, 0 output tokens) and appends a verification note if confidence is low.
 - Focused helper tools remain available in `app/tools.py`: `search_sop`, `get_sop_by_id`, `list_filter_options`, and `set_scope`.
+- Production lifecycle sync & alerting: `ingestion/pipeline.py --sync-lifecycle` (soft-delete + circuit breaker + `ingestion_runs` audit table), optional `ENABLE_GEMINI_PDF_OCR=true` scanned-PDF fallback (`gemini-4-hydrogen`), `infra/alert_policy.json`, idempotent `scripts/setup_sync_and_alerts.sh` (default Artifact Registry `IMAGE_URI`, `--condition=None`), `scripts/run_e2e.sh` (auto-updates `.env` `AGENT_RUNTIME_URL` and grants BigQuery IAM to new Agent Identity after deploy), and 8-step `scripts/cleanup_gcp.{sh,ps1}` (removes `deployment_metadata.json` and uses BigQuery REST API).
 
 **Agent Response Rules:**
 - Answer strictly based on retrieved context. Never fabricate steps, officials, SLAs, or legal bases.

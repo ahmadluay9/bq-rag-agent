@@ -41,15 +41,77 @@ Instead of standing up a separate vector database, **everything runs directly on
 - **Evaluation Gate:** **`agents-cli eval`** using Vertex AI Evaluation Service with `publishers/google/models/gemini-4-hydrogen` as judge.
 - **Deployment:** **Google Cloud Agent Runtime** (`agent_runtime`) with automatic registration in **Agent Registry**.
 
-```text
-START
-  └─► extract_scope (LlmAgent, gemini-3.5-flash-lite, output_schema=ScopeExtraction)
-        └─► guardrail_and_route (async hard guardrail + GeminiDecisionsClassifier)
-              ├── out_of_scope ─► out_of_scope_response
-              ├── clarify      ─► clarify_response (list_filter_options)
-              └── retrieve     ─► retrieve_sop_node (search_sop + get_sop_by_id)
-                                    ├── not_found  ─► not_found_response
-                                    └── synthesize ─► synthesize_answer (gemini-3.5-flash-lite)
+### Full End-to-End Pipeline
+
+```mermaid
+flowchart TB
+    subgraph ING["1. Ingestion & Indexing (ingestion/)"]
+        SRC["sop.kemenkum.go.id<br/>(or local data/raw/)"]
+        CRAWL["crawler.py<br/>Polite 10-SOP Crawler<br/>(1 per Kanwil + Unit Kerja)"]
+        CHUNK["chunker.py<br/>Structure-Aware PDF Extractor<br/>& Chunker"]
+        EMB["pipeline.py<br/>Batch Embeddings<br/>gemini-embedding-001 (us-central1)<br/>+ HttpRetryOptions"]
+        SRC --> CRAWL --> CHUNK --> EMB
+    end
+
+    subgraph BQ["2. BigQuery Storage & Hybrid Search (sql/, retrieval/)"]
+        TBL[("kemenkum_sop_rag.sop_chunks<br/>CLUSTER BY kanwil, unit_kerja, status<br/>Idempotent Staging + MERGE")]
+        LEX["SEARCH + SEARCH INDEX<br/>(SOP codes, apps, forms, SLAs)"]
+        VEC["VECTOR_SEARCH<br/>(exact fallback for small datasets)"]
+        RRF["Reciprocal Rank Fusion (RRF)<br/>+ Strict Metadata Filtering"]
+        EMB --> TBL
+        TBL --> LEX
+        TBL --> VEC
+        LEX --> RRF
+        VEC --> RRF
+    end
+
+    subgraph RT["3. Google Cloud Agent Runtime (app/)"]
+        AR["ADK FastAPI / A2A Server<br/>(AGENT_IDENTITY + Least-Privilege BQ IAM)"]
+        WF["Deterministic ADK Graph Workflow<br/>gemini-3.5-flash-lite + gemini-decision-2"]
+        REG["Agent Registry<br/>(auto-registered on deploy)"]
+        AR --> WF
+        AR -.-> REG
+    end
+
+    subgraph OPS["4. Evaluation & Observability"]
+        EVAL["Vertex AI Evaluation Service<br/>(agents-cli eval, gemini-4-hydrogen judge)<br/>6/6 cases PASS (1.00)"]
+        MLF["MLflow Server<br/>OTLP/HTTP Traces & Spans"]
+    end
+
+    subgraph CLIENTS["5. Users & UI"]
+        ST["streamlit_app.py (Optional)<br/>Cascading Kanwil & Unit Kerja Filters"]
+        CLI["agents-cli run / API Clients"]
+    end
+
+    RRF <-->|"Parameterized SQL<br/>(maximum_bytes_billed)"| WF
+    ST -->|"POST /sessions + /run_sse<br/>(ADC / Bearer Token)"| AR
+    CLI --> AR
+    WF -->|"OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"| MLF
+    EVAL -.->|"Pre-deploy gate"| WF
+```
+
+### Deterministic ADK Agent Workflow
+
+```mermaid
+flowchart TD
+    START(["START (User Query + Session State)"])
+    EXT["extract_scope<br/>(LlmAgent: gemini-3.5-flash-lite)<br/>output_schema=ScopeExtraction"]
+    GRD{"guardrail_and_route<br/>(GeminiDecisionsClassifier: gemini-decision-2,<br/>0 output tokens + active state_delta)"}
+    OOS["out_of_scope_response<br/>(Decline politely, no hallucination)"]
+    CLR["clarify_response<br/>(Calls list_filter_options;<br/>asks for Kanwil / Unit Kerja)"]
+    RET["retrieve_sop_node<br/>(Emits ADK tool trace events:<br/>search_sop + get_sop_by_id)"]
+    CHK{"Documents<br/>found?"}
+    NF["not_found_response<br/>(Explicitly state not found)"]
+    SYN["synthesize_answer<br/>(LlmAgent: gemini-3.5-flash-lite)<br/>Bahasa Indonesia + Daftar Pelaksana<br/>+ Citations & Source URL"]
+    VER["verify_grounding_node<br/>(GeminiDecisionsClassifier: gemini-decision-2,<br/>0 output tokens)"]
+    END(["END (Grounded Response + Updated state_delta)"])
+
+    START --> EXT --> GRD
+    GRD -->|"is_out_of_scope = true"| OOS --> END
+    GRD -->|"missing kanwil/unit_kerja<br/>(or reset_scope = true)"| CLR --> END
+    GRD -->|"scope valid / compare_targets"| RET --> CHK
+    CHK -->|"not_found"| NF --> END
+    CHK -->|"synthesize"| SYN --> VER --> END
 ```
 
 ---
@@ -210,7 +272,7 @@ Final scores on the refactored ADK Workflow + `GeminiDecisionsClassifier`:
 | `out_of_scope_query` | **1.00** | **1.00** |
 | **Mean / Pass Rate** | **1.0000 (6/6)** | **1.0000 (6/6)** |
 
-Unit tests: **11/11 passed**.
+Unit tests: **19/19 passed**.
 
 ---
 
@@ -237,7 +299,9 @@ gcloud projects add-iam-policy-binding <PROJECT_ID> `
 # 4. Verify the live endpoint
 agents-cli run --url <BASE_URL> --mode adk "Bagaimana prosedur peminjaman ruangan?"
 
-# 5. Tear down all GCP resources when done to stop billing
+# 5. Tear down all 8 GCP & local resource groups when done to stop billing
+# (Agent Runtime, Agent Registry, Cloud Scheduler, Cloud Run Job, Monitoring & SA,
+#  Artifact Registry repo, BigQuery dataset via REST API, and deployment_metadata.json)
 # PowerShell:
 ./scripts/cleanup_gcp.ps1 -ProjectId <PROJECT_ID> -DryRun
 ./scripts/cleanup_gcp.ps1 -ProjectId <PROJECT_ID>
@@ -266,6 +330,19 @@ Because Streamlit is declared under `[project.optional-dependencies] ui`, the pr
 uv sync --extra ui
 uv run streamlit run streamlit_app.py
 ```
+
+---
+
+## Step 9: Production Lifecycle Sync, Grounding Verifier & Alerting
+
+Because government SOPs do not change every single day, production operations focus on **low-cost delta sync, safety guardrails, and observability**:
+
+- **Audit trail (`ingestion_runs`):** Every run writes counts (`docs_checked`, `docs_new_or_updated`, `docs_deprecated`, `chunks_merged`), circuit breaker status, and errors to BigQuery.
+- **Lifecycle soft-delete + circuit breaker:** Running `python -m ingestion.pipeline --sync-lifecycle` marks removed SOPs as `Tidak Berlaku` via parameterized `UPDATE`. If crawl output drops to `0` or below `--min-crawl-ratio` (default `0.5`), the circuit breaker aborts deletion and logs `SKIPPED_CIRCUIT_BREAKER`.
+- **Optional scanned-PDF OCR fallback:** Set `ENABLE_GEMINI_PDF_OCR=true` to fall back to `gemini-4-hydrogen` multimodal extraction when `pypdf` extracts too little text.
+- **ADK Workflow upgrades:** Added deterministic **multi-SOP comparison** (`compare_targets` in `extract_scope`) and a post-synthesis **`verify_grounding_node`** powered by `GeminiDecisionsClassifier` (`gemini-decision-2`, 0 output tokens).
+- **Scheduled sync & alerting:** `infra/alert_policy.json` monitors both Cloud Run Job failures and `"Circuit breaker"` log events; `scripts/setup_sync_and_alerts.sh` is idempotent, passes `--condition=None` for IAM bindings, defaults `--image` to `${REGION}-docker.pkg.dev/${PROJECT_ID}/${ARTIFACT_REPO:-kemenkum-sop}/kemenkum-sop-sync:latest`, and wires up the least-privilege Service Account, weekly Cloud Scheduler trigger (`0 2 * * 0` WIB), email channel, and alert policy (with `--dry-run`).
+- **One-command E2E runner:** `scripts/run_e2e.sh` executes install → ingest → unit tests → eval → deploy (dry-run by default). When `--deploy` is confirmed, it automatically updates `AGENT_RUNTIME_URL` in `.env` from `deployment_metadata.json` and grants `roles/bigquery.jobUser` + `roles/bigquery.dataViewer` (`--condition=None`) to the new engine's effective Agent Identity.
 
 ---
 

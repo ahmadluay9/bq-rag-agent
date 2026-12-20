@@ -3,9 +3,9 @@
 # to avoid ongoing billing. Compatible with Git Bash (Windows), Linux, and macOS.
 #
 # Usage:
-#   ./scripts/cleanup_gcp.sh --project-id eikon-dev-ai-team --dry-run
-#   ./scripts/cleanup_gcp.sh --project-id eikon-dev-ai-team
-#   ./scripts/cleanup_gcp.sh -p eikon-dev-ai-team -y
+#   ./scripts/cleanup_gcp.sh --project-id <PROJECT_ID> --dry-run
+#   ./scripts/cleanup_gcp.sh --project-id <PROJECT_ID>
+#   ./scripts/cleanup_gcp.sh -p <PROJECT_ID> -y
 
 set -euo pipefail
 
@@ -13,6 +13,12 @@ PROJECT_ID=""
 REGION="asia-southeast2"
 ENGINE_DISPLAY_NAME="bq-rag-agent"
 BQ_DATASET="kemenkum_sop_rag"
+SYNC_JOB_NAME="kemenkum-sop-sync"
+SCHEDULER_NAME="kemenkum-sop-sync-weekly"
+SYNC_SA_NAME="kemenkum-sop-sync-sa"
+ARTIFACT_REPO="kemenkum-sop"
+ALERT_POLICY_NAME="Kemenkum SOP Sync Job - Failure or Circuit Breaker Alert"
+ALERT_CHANNEL_NAME="Kemenkum SOP Sync Alerts"
 DRY_RUN=false
 AUTO_YES=false
 
@@ -22,9 +28,12 @@ Usage: ./scripts/cleanup_gcp.sh [OPTIONS]
 
 Options:
   -p, --project-id <ID>     GCP Project ID (default: active gcloud project)
-  -r, --region <REGION>     Region for Agent Runtime (default: asia-southeast2)
+  -r, --region <REGION>     Region for Agent Runtime / Cloud Run / Scheduler (default: asia-southeast2)
   -e, --engine-name <NAME>  Reasoning Engine displayName (default: bq-rag-agent)
   -d, --dataset <DATASET>   BigQuery dataset ID (default: kemenkum_sop_rag)
+      --sync-job <NAME>     Cloud Run Job name (default: kemenkum-sop-sync)
+      --scheduler <NAME>    Cloud Scheduler job name (default: kemenkum-sop-sync-weekly)
+      --repo <NAME>         Artifact Registry repo name (default: kemenkum-sop)
       --dry-run             Preview resources to delete without deleting
   -y, --yes                 Skip interactive confirmation prompt
   -h, --help                Show this help message
@@ -47,6 +56,18 @@ while [[ $# -gt 0 ]]; do
       ;;
     -d|--dataset)
       BQ_DATASET="${2:-}"
+      shift 2
+      ;;
+    --sync-job)
+      SYNC_JOB_NAME="${2:-}"
+      shift 2
+      ;;
+    --scheduler)
+      SCHEDULER_NAME="${2:-}"
+      shift 2
+      ;;
+    --repo)
+      ARTIFACT_REPO="${2:-}"
       shift 2
       ;;
     --dry-run)
@@ -94,11 +115,17 @@ if [[ -z "$PROJECT_ID" ]]; then
   exit 1
 fi
 
+SYNC_SA_EMAIL="${SYNC_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+
 echo "=== Kemenkum SOP RAG Agent — GCP Cleanup (Git Bash) ==="
 echo "Project  : ${PROJECT_ID}"
 echo "Region   : ${REGION}"
 echo "Engine   : ${ENGINE_DISPLAY_NAME}"
 echo "Dataset  : ${BQ_DATASET}"
+echo "SyncJob  : ${SYNC_JOB_NAME}"
+echo "Scheduler: ${SCHEDULER_NAME}"
+echo "SyncSA   : ${SYNC_SA_EMAIL}"
+echo "AR Repo  : ${ARTIFACT_REPO}"
 echo "DryRun   : ${DRY_RUN}"
 echo ""
 
@@ -111,7 +138,7 @@ if [[ "$DRY_RUN" == "false" && "$AUTO_YES" == "false" ]]; then
 fi
 
 # 1. Delete Agent Runtime (Reasoning Engine) matching displayName
-echo "[1/3] Memeriksa Agent Runtime (reasoning engine) '${ENGINE_DISPLAY_NAME}'..."
+echo "[1/8] Memeriksa Agent Runtime (reasoning engine) '${ENGINE_DISPLAY_NAME}'..."
 TOKEN="$(gcloud auth print-access-token | tr -d '\r\n')"
 LIST_URL="https://${REGION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/reasoningEngines"
 
@@ -147,7 +174,7 @@ else
 fi
 
 # 2. Check Agent Registry entries
-echo "[2/3] Memeriksa Agent Registry..."
+echo "[2/8] Memeriksa Agent Registry..."
 if AR_OUTPUT="$(gcloud agent-registry agents list --project="$PROJECT_ID" --location="$REGION" --format="value(name)" 2>/dev/null | tr -d '\r')"; then
   MATCHING_AR="$(printf '%s\n' "$AR_OUTPUT" | grep -F "$ENGINE_DISPLAY_NAME" || true)"
   if [[ -z "$MATCHING_AR" ]]; then
@@ -167,9 +194,91 @@ else
   echo "  Lewati pengecekan Agent Registry (periksa manual jika perlu)."
 fi
 
-# 3. Delete BigQuery dataset (tables + SEARCH INDEX) via BigQuery REST API
+# 3. Delete Cloud Scheduler job
+echo "[3/8] Memeriksa Cloud Scheduler '${SCHEDULER_NAME}'..."
+if gcloud scheduler jobs describe "$SCHEDULER_NAME" --location="$REGION" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "  [DRY-RUN] Akan menghapus Cloud Scheduler job: ${SCHEDULER_NAME}"
+  else
+    echo "  Menghapus Cloud Scheduler job: ${SCHEDULER_NAME} ..."
+    gcloud scheduler jobs delete "$SCHEDULER_NAME" --location="$REGION" --project="$PROJECT_ID" --quiet
+  fi
+else
+  echo "  Cloud Scheduler job '${SCHEDULER_NAME}' tidak ditemukan."
+fi
+
+# 4. Delete Cloud Run Job
+echo "[4/8] Memeriksa Cloud Run Job '${SYNC_JOB_NAME}'..."
+if gcloud run jobs describe "$SYNC_JOB_NAME" --region="$REGION" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "  [DRY-RUN] Akan menghapus Cloud Run Job: ${SYNC_JOB_NAME}"
+  else
+    echo "  Menghapus Cloud Run Job: ${SYNC_JOB_NAME} ..."
+    gcloud run jobs delete "$SYNC_JOB_NAME" --region="$REGION" --project="$PROJECT_ID" --quiet
+  fi
+else
+  echo "  Cloud Run Job '${SYNC_JOB_NAME}' tidak ditemukan."
+fi
+
+# 5. Delete Cloud Monitoring Alert Policy, Notification Channel & Sync Service Account
+echo "[5/8] Memeriksa Monitoring Alert Policy, Notification Channel & IAM SA..."
+POLICIES="$(gcloud monitoring policies list --project="$PROJECT_ID" --filter="displayName=\"${ALERT_POLICY_NAME}\"" --format="value(name)" 2>/dev/null | tr -d '\r' || true)"
+if [[ -z "$POLICIES" ]]; then
+  echo "  Alert policy '${ALERT_POLICY_NAME}' tidak ditemukan."
+else
+  while IFS= read -r POLICY_NAME; do
+    [[ -z "$POLICY_NAME" ]] && continue
+    if [[ "$DRY_RUN" == "true" ]]; then
+      echo "  [DRY-RUN] Akan menghapus alert policy: ${POLICY_NAME}"
+    else
+      echo "  Menghapus alert policy: ${POLICY_NAME} ..."
+      gcloud monitoring policies delete "$POLICY_NAME" --project="$PROJECT_ID" --quiet
+    fi
+  done <<< "$POLICIES"
+fi
+
+CHANNELS="$(gcloud beta monitoring channels list --project="$PROJECT_ID" --filter="displayName=\"${ALERT_CHANNEL_NAME}\"" --format="value(name)" 2>/dev/null | tr -d '\r' || true)"
+if [[ -z "$CHANNELS" ]]; then
+  echo "  Notification channel '${ALERT_CHANNEL_NAME}' tidak ditemukan."
+else
+  while IFS= read -r CHANNEL_NAME; do
+    [[ -z "$CHANNEL_NAME" ]] && continue
+    if [[ "$DRY_RUN" == "true" ]]; then
+      echo "  [DRY-RUN] Akan menghapus notification channel: ${CHANNEL_NAME}"
+    else
+      echo "  Menghapus notification channel: ${CHANNEL_NAME} ..."
+      gcloud beta monitoring channels delete "$CHANNEL_NAME" --project="$PROJECT_ID" --quiet
+    fi
+  done <<< "$CHANNELS"
+fi
+
+if gcloud iam service-accounts describe "$SYNC_SA_EMAIL" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "  [DRY-RUN] Akan menghapus service account: ${SYNC_SA_EMAIL}"
+  else
+    echo "  Menghapus service account: ${SYNC_SA_EMAIL} ..."
+    gcloud iam service-accounts delete "$SYNC_SA_EMAIL" --project="$PROJECT_ID" --quiet
+  fi
+else
+  echo "  Service account '${SYNC_SA_EMAIL}' tidak ditemukan."
+fi
+
+# 6. Delete Artifact Registry repository used for sync job images
+echo "[6/8] Memeriksa Artifact Registry repository '${ARTIFACT_REPO}'..."
+if gcloud artifacts repositories describe "$ARTIFACT_REPO" --location="$REGION" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "  [DRY-RUN] Akan menghapus Artifact Registry repository: ${ARTIFACT_REPO} (${REGION})"
+  else
+    echo "  Menghapus Artifact Registry repository: ${ARTIFACT_REPO} (${REGION}) ..."
+    gcloud artifacts repositories delete "$ARTIFACT_REPO" --location="$REGION" --project="$PROJECT_ID" --quiet
+  fi
+else
+  echo "  Artifact Registry repository '${ARTIFACT_REPO}' tidak ditemukan."
+fi
+
+# 7. Delete BigQuery dataset (tables + ingestion_runs + SEARCH INDEX) via BigQuery REST API
 # (avoids Git Bash / MSYS path-conversion issues with the Windows `bq` shim)
-echo "[3/3] Memeriksa dataset BigQuery '${PROJECT_ID}:${BQ_DATASET}'..."
+echo "[7/8] Memeriksa dataset BigQuery '${PROJECT_ID}:${BQ_DATASET}'..."
 BQ_TARGET="${PROJECT_ID}:${BQ_DATASET}"
 BQ_URL="https://bigquery.googleapis.com/bigquery/v2/projects/${PROJECT_ID}/datasets/${BQ_DATASET}"
 BQ_STATUS="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOKEN}" "$BQ_URL")"
@@ -190,6 +299,19 @@ elif [[ "$BQ_STATUS" == "404" ]]; then
   echo "  Dataset '${BQ_TARGET}' tidak ditemukan."
 else
   echo "  Peringatan: gagal memeriksa dataset BigQuery '${BQ_TARGET}' (HTTP ${BQ_STATUS})." >&2
+fi
+
+# 8. Delete local deployment_metadata.json so the next deploy creates a fresh engine
+echo "[8/8] Memeriksa file lokal 'deployment_metadata.json'..."
+if [[ -f "deployment_metadata.json" ]]; then
+  if [[ "$DRY_RUN" == "true" ]]; then
+    echo "  [DRY-RUN] Akan menghapus file lokal: deployment_metadata.json"
+  else
+    rm -f "deployment_metadata.json"
+    echo "  File lokal deployment_metadata.json berhasil dihapus."
+  fi
+else
+  echo "  File 'deployment_metadata.json' tidak ditemukan."
 fi
 
 echo ""
