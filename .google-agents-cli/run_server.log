@@ -1,0 +1,153 @@
+=== Starting server at 2026-12-20T08:10:58.084794+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 29332 ===
+INFO:     127.0.0.1:56896 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:56897 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56898 - "POST /apps/app/users/cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56899 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T08:11:19.886163+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 27248 ===
+INFO:     127.0.0.1:64164 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:64165 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64166 - "POST /apps/app/users/cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64167 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T08:13:10.361499+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 24300 ===
+INFO:     127.0.0.1:52546 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:52549 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "GET /apps/app/app-info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62565 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62566 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62564 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62567 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62568 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62569 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62570 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62571 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62572 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62573 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62575 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62574 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T09:02:59.636451+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 16152 ===
+INFO:     127.0.0.1:50834 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50835 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50836 - "GET /apps/app/app-info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50838 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50837 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50839 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50840 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50843 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50844 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50845 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50842 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50841 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50846 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50847 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50848 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T09:08:47.145422+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 12444 ===
+INFO:     127.0.0.1:58289 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:58290 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58291 - "GET /apps/app/app-info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58292 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58293 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58295 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58294 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58296 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58297 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58298 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58300 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58301 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58302 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58299 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58303 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T09:18:33.445403+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 26796 ===
+=== Starting server at 2026-12-20T09:19:39.882165+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 15872 ===
+INFO:     127.0.0.1:64210 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:64211 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64212 - "GET /apps/app/app-info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64215 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64216 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64214 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64213 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64218 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64217 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64219 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64220 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64221 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64222 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64223 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64224 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T09:22:02.103075+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 19088 ===
+INFO:     127.0.0.1:50379 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50380 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50381 - "GET /apps/app/app-info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50382 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50383 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50385 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50384 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50386 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50387 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50389 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50388 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50390 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50391 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50392 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50393 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T09:24:45.954416+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 30916 ===
+INFO:     127.0.0.1:54098 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54102 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54103 - "GET /apps/app/app-info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54105 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54104 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54106 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54107 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54108 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54109 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54110 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54112 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54113 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54111 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54114 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54115 - "POST /run_sse HTTP/1.1" 200 OK
+=== Starting server at 2026-12-20T09:28:34.774119+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+CWD: D:\Projects\bq-rag-agent
+=== Started server process 26132 ===
+INFO:     127.0.0.1:53027 - "GET / HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:53028 - "GET /dev-ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53029 - "GET /apps/app/app-info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53030 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53031 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53032 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53033 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53034 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53035 - "POST /apps/app/users/eval-cli-user/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53036 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53037 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53038 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53040 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53041 - "POST /run_sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53039 - "POST /run_sse HTTP/1.1" 200 OK

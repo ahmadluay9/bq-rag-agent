@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "skills": {
+    "google-agents-cli-adk-code": {
+      "source": "google/agents-cli",
+      "sourceType": "github",
+      "skillPath": "skills/google-agents-cli-adk-code/SKILL.md",
+      "computedHash": "64c97daf3fc1970664c133ccf214116d57a34b86bc9cbf8fb4510c1273b310a3"
+    },
+    "google-agents-cli-deploy": {
+      "source": "google/agents-cli",
+      "sourceType": "github",
+      "skillPath": "skills/google-agents-cli-deploy/SKILL.md",
+      "computedHash": "8587373038dab41dc297dc896dc651a00de3c11476c64a018a3a7cead2f38e3c"
+    },
+    "google-agents-cli-eval": {
+      "source": "google/agents-cli",
+      "sourceType": "github",
+      "skillPath": "skills/google-agents-cli-eval/SKILL.md",
+      "computedHash": "54f08ba51b183b3605163d06a0376ca16928b9333c29048cf30b2bcf508aee48"
+    },
+    "google-agents-cli-observability": {
+      "source": "google/agents-cli",
+      "sourceType": "github",
+      "skillPath": "skills/google-agents-cli-observability/SKILL.md",
+      "computedHash": "2f5cb3c4d206f8b7365a0db4406ec4e6e0ac7d6ed76221f2878fb059456b7b06"
+    },
+    "google-agents-cli-publish": {
+      "source": "google/agents-cli",
+      "sourceType": "github",
+      "skillPath": "skills/google-agents-cli-publish/SKILL.md",
+      "computedHash": "86593e2a1321d7a824f78764be8daf0d3b4715f331c7f16b5e4fc047702f97ca"
+    },
+    "google-agents-cli-scaffold": {
+      "source": "google/agents-cli",
+      "sourceType": "github",
+      "skillPath": "skills/google-agents-cli-scaffold/SKILL.md",
+      "computedHash": "781f43d9fdff06b03e3e39ffaf87b1eae1bc191ae72f0186ff08ccd210af43b5"
+    },
+    "google-agents-cli-workflow": {
+      "source": "google/agents-cli",
+      "sourceType": "github",
+      "skillPath": "skills/google-agents-cli-workflow/SKILL.md",
+      "computedHash": "23cf17715d00147cb785bce0018d968c3d6d3b9305e0de3d888dc00c4f5bbaab"
+    }
+  }
+}

@@ -1,0 +1,710 @@
+=== Starting server stderr at 2026-12-20T08:10:58.085415+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [26552]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Node execution failed with exception
+Traceback (most recent call last):
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 177, in run
+    await self._execute_node(ctx, node_input)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 414, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 434, in _run_node_loop
+    async for event in agen:
+    ...<8 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_base_node.py", line 225, in run
+    item = await anext(agen, _sentinel)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 712, in _run_impl
+    async for event in agen:
+    ...<4 lines>...
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_llm_agent_wrapper.py", line 601, in run_llm_agent_as_node
+    async for event in run_iter:
+    ...<82 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 377, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 478, in _run_with_lifecycle
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 169, in stream_in_scope
+    item = await _drive(owned.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 157, in _drive
+    return await step
+           ^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 442, in _run
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 661, in _run_async_impl
+    async for event in agen:
+    ...<8 lines>...
+        should_pause = True
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 294, in run_async
+    async for event in agen:
+    ...<3 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 377, in _run_one_step_async
+    async for llm_response in agen:
+    ...<19 lines>...
+          yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 557, in _call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_model_call.py", line 350, in call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 169, in stream_in_scope
+    item = await _drive(owned.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 157, in _drive
+    return await step
+           ^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_model_call.py", line 311, in _call_llm_with_tracing
+    async for llm_response in agen:
+    ...<20 lines>...
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 607, in _run_and_handle_error
+    async for response in agen:
+      yield response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 579, in run_and_handle_error
+    raise model_error
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 556, in run_and_handle_error
+    async for llm_response in agen:
+      has_unfinished_partial_stream = bool(llm_response.partial)
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_runner_utils.py", line 66, in _stream_in_caller_scope
+    item = await _InContext(ctx, agen.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_runner_utils.py", line 93, in __await__
+    waiting_on = self._ctx.run(coro.send, value)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 470, in _record_model_responses
+    async for llm_response in timed:
+      tel_ctx.record_llm_response(invocation_context, llm_response)
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 1118, in time_model_awaits
+    async for response in responses:
+      yield response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 280, in generate_content_async
+    await self._preprocess_request(llm_request)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 795, in _preprocess_request
+    if self._api_backend == GoogleLLMVariant.GEMINI_API:
+       ^^^^^^^^^^^^^^^^^
+  File "C:\Users\EIKON Developer\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\functools.py", line 1126, in __get__
+    val = self.func(instance)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 543, in _api_backend
+    if self.api_client.vertexai
+       ^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 212, in __get__
+    return per_loop_value(
+        instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 173, in per_loop_value
+    return cache.get(build)
+           ~~~~~~~~~^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 140, in get
+    built = build()
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 213, in <lambda>
+    instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+                                                    ~~~~~~~~~^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 537, in api_client
+    return Client(**kwargs)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\client.py", line 432, in __init__
+    self._api_client = self._get_api_client(
+                       ~~~~~~~~~~~~~~~~~~~~^
+        vertexai=resolved_vertexai,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        http_options=http_options,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\client.py", line 488, in _get_api_client
+    return BaseApiClient(
+        vertexai=vertexai,
+    ...<4 lines>...
+        http_options=http_options,
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\_api_client.py", line 1318, in __init__
+    raise ValueError(
+    ...<3 lines>...
+    )
+ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://aistudio.google.com/docs/api-key.
+Root node bq_rag_agent failed.
+Traceback (most recent call last):
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner_utils.py", line 273, in _drive_root_node
+    await root_ctx._run_node_internal(  # pylint: disable=protected-access
+    ...<3 lines>...
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\context.py", line 522, in _run_node_internal
+    return await _dynamic_node_scheduler.run_node_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+    )
+    ^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_dynamic_node_scheduler.py", line 869, in run_node_internal
+    raise DynamicNodeFailError(
+    ...<3 lines>...
+    )
+google.adk.workflow._errors.DynamicNodeFailError: Dynamic node bq_rag_agent failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\runners.py", line 895, in _cleanup_root_task
+    await task
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner_utils.py", line 282, in _drive_root_node
+    raise e.error
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 177, in run
+    await self._execute_node(ctx, node_input)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 414, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 434, in _run_node_loop
+    async for event in agen:
+    ...<8 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_base_node.py", line 225, in run
+    item = await anext(agen, _sentinel)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 712, in _run_impl
+    async for event in agen:
+    ...<4 lines>...
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_llm_agent_wrapper.py", line 601, in run_llm_agent_as_node
+    async for event in run_iter:
+    ...<82 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 377, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 478, in _run_with_lifecycle
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 169, in stream_in_scope
+    item = await _drive(owned.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 157, in _drive
+    return await step
+           ^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 442, in _run
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 661, in _run_async_impl
+    async for event in agen:
+    ...<8 lines>...
+        should_pause = True
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 294, in run_async
+    async for event in agen:
+    ...<3 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 377, in _run_one_step_async
+    async for llm_response in agen:
+    ...<19 lines>...
+          yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 557, in _call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_model_call.py", line 350, in call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 169, in stream_in_scope
+    item = await _drive(owned.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 157, in _drive
+    return await step
+           ^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_model_call.py", line 311, in _call_llm_with_tracing
+    async for llm_response in agen:
+    ...<20 lines>...
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 607, in _run_and_handle_error
+    async for response in agen:
+      yield response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 579, in run_and_handle_error
+    raise model_error
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 556, in run_and_handle_error
+    async for llm_response in agen:
+      has_unfinished_partial_stream = bool(llm_response.partial)
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_runner_utils.py", line 66, in _stream_in_caller_scope
+    item = await _InContext(ctx, agen.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_runner_utils.py", line 93, in __await__
+    waiting_on = self._ctx.run(coro.send, value)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 470, in _record_model_responses
+    async for llm_response in timed:
+      tel_ctx.record_llm_response(invocation_context, llm_response)
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 1118, in time_model_awaits
+    async for response in responses:
+      yield response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 280, in generate_content_async
+    await self._preprocess_request(llm_request)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 795, in _preprocess_request
+    if self._api_backend == GoogleLLMVariant.GEMINI_API:
+       ^^^^^^^^^^^^^^^^^
+  File "C:\Users\EIKON Developer\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\functools.py", line 1126, in __get__
+    val = self.func(instance)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 543, in _api_backend
+    if self.api_client.vertexai
+       ^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 212, in __get__
+    return per_loop_value(
+        instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 173, in per_loop_value
+    return cache.get(build)
+           ~~~~~~~~~^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 140, in get
+    built = build()
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 213, in <lambda>
+    instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+                                                    ~~~~~~~~~^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 537, in api_client
+    return Client(**kwargs)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\client.py", line 432, in __init__
+    self._api_client = self._get_api_client(
+                       ~~~~~~~~~~~~~~~~~~~~^
+        vertexai=resolved_vertexai,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        http_options=http_options,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\client.py", line 488, in _get_api_client
+    return BaseApiClient(
+        vertexai=vertexai,
+    ...<4 lines>...
+        http_options=http_options,
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\_api_client.py", line 1318, in __init__
+    raise ValueError(
+    ...<3 lines>...
+    )
+ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://aistudio.google.com/docs/api-key.
+Error in event_generator: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://aistudio.google.com/docs/api-key.
+Traceback (most recent call last):
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner_utils.py", line 273, in _drive_root_node
+    await root_ctx._run_node_internal(  # pylint: disable=protected-access
+    ...<3 lines>...
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\context.py", line 522, in _run_node_internal
+    return await _dynamic_node_scheduler.run_node_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+    )
+    ^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_dynamic_node_scheduler.py", line 869, in run_node_internal
+    raise DynamicNodeFailError(
+    ...<3 lines>...
+    )
+google.adk.workflow._errors.DynamicNodeFailError: Dynamic node bq_rag_agent failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\cli\api_server.py", line 2669, in event_generator
+    await producer_task
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\cli\api_server.py", line 2577, in _produce_events
+    async for event in agen:
+    ...<3 lines>...
+        next_step_event.clear()
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\runners.py", line 1298, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\runners.py", line 603, in _run_node_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner_utils.py", line 326, in run_node_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 169, in stream_in_scope
+    item = await _drive(owned.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 157, in _drive
+    return await step
+           ^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner_utils.py", line 306, in _run
+    await runner._cleanup_root_task(  # pylint: disable=protected-access
+        task, runner.agent.name
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\runners.py", line 895, in _cleanup_root_task
+    await task
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner_utils.py", line 282, in _drive_root_node
+    raise e.error
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 177, in run
+    await self._execute_node(ctx, node_input)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 414, in _execute_node
+    await self._run_node_loop(ctx, node_input)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_node_runner.py", line 434, in _run_node_loop
+    async for event in agen:
+    ...<8 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_base_node.py", line 225, in run
+    item = await anext(agen, _sentinel)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 712, in _run_impl
+    async for event in agen:
+    ...<4 lines>...
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\workflow\_llm_agent_wrapper.py", line 601, in run_llm_agent_as_node
+    async for event in run_iter:
+    ...<82 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 377, in run_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 478, in _run_with_lifecycle
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 169, in stream_in_scope
+    item = await _drive(owned.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 157, in _drive
+    return await step
+           ^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\base_agent.py", line 442, in _run
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\agents\llm_agent.py", line 661, in _run_async_impl
+    async for event in agen:
+    ...<8 lines>...
+        should_pause = True
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 294, in run_async
+    async for event in agen:
+    ...<3 lines>...
+        break
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 377, in _run_one_step_async
+    async for llm_response in agen:
+    ...<19 lines>...
+          yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 557, in _call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_model_call.py", line 350, in call_llm_async
+    async for event in agen:
+      yield event
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 169, in stream_in_scope
+    item = await _drive(owned.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 157, in _drive
+    return await step
+           ^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_model_call.py", line 311, in _call_llm_with_tracing
+    async for llm_response in agen:
+    ...<20 lines>...
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\base_llm_flow.py", line 607, in _run_and_handle_error
+    async for response in agen:
+      yield response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 579, in run_and_handle_error
+    raise model_error
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 556, in run_and_handle_error
+    async for llm_response in agen:
+      has_unfinished_partial_stream = bool(llm_response.partial)
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_runner_utils.py", line 66, in _stream_in_caller_scope
+    item = await _InContext(ctx, agen.__anext__())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_runner_utils.py", line 93, in __await__
+    waiting_on = self._ctx.run(coro.send, value)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\flows\llm_flows\core\_finalizer.py", line 470, in _record_model_responses
+    async for llm_response in timed:
+      tel_ctx.record_llm_response(invocation_context, llm_response)
+      yield llm_response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\telemetry\_instrumentation.py", line 1118, in time_model_awaits
+    async for response in responses:
+      yield response
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 280, in generate_content_async
+    await self._preprocess_request(llm_request)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 795, in _preprocess_request
+    if self._api_backend == GoogleLLMVariant.GEMINI_API:
+       ^^^^^^^^^^^^^^^^^
+  File "C:\Users\EIKON Developer\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\functools.py", line 1126, in __get__
+    val = self.func(instance)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 543, in _api_backend
+    if self.api_client.vertexai
+       ^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 212, in __get__
+    return per_loop_value(
+        instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 173, in per_loop_value
+    return cache.get(build)
+           ~~~~~~~~~^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 140, in get
+    built = build()
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\utils\_event_loop_cache.py", line 213, in <lambda>
+    instance, f'_per_loop_{self.attrname}', lambda: self.func(instance)
+                                                    ~~~~~~~~~^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\models\google_llm.py", line 537, in api_client
+    return Client(**kwargs)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\client.py", line 432, in __init__
+    self._api_client = self._get_api_client(
+                       ~~~~~~~~~~~~~~~~~~~~^
+        vertexai=resolved_vertexai,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        http_options=http_options,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\client.py", line 488, in _get_api_client
+    return BaseApiClient(
+        vertexai=vertexai,
+    ...<4 lines>...
+        http_options=http_options,
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\genai\_api_client.py", line 1318, in __init__
+    raise ValueError(
+    ...<3 lines>...
+    )
+ValueError: No API key was provided. Please pass a valid API key. Learn how to create an API key at https://aistudio.google.com/docs/api-key.
+=== Starting server stderr at 2026-12-20T08:11:19.886588+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [23796]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+=== Starting server stderr at 2026-12-20T08:13:10.361767+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [18904]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+=== Starting server stderr at 2026-12-20T09:02:59.637071+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [17424]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch due to timeout, max retries or shutdown.
+=== Starting server stderr at 2026-12-20T09:08:47.146455+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [18868]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+=== Starting server stderr at 2026-12-20T09:18:33.449754+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Projects\bq-rag-agent\.venv\Scripts\uvicorn.exe\__main__.py", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\click\core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\click\core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\click\core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\click\core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\uvicorn\main.py", line 476, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<51 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\uvicorn\main.py", line 654, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\uvicorn\config.py", line 437, in load_app
+    return import_from_string(self.app)
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\uvicorn\importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "C:\Users\EIKON Developer\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1398, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1314, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1398, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\Projects\bq-rag-agent\app\__init__.py", line 15, in <module>
+    from .agent import app
+  File "D:\Projects\bq-rag-agent\app\agent.py", line 300, in <module>
+    root_agent = Workflow(
+        # Keep in sync with create_params.root_agent_name in agents-cli-manifest.yaml
+    ...<9 lines>...
+        ],
+    )
+  File "D:\Projects\bq-rag-agent\.venv\Lib\site-packages\pydantic\main.py", line 280, in __init__
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+pydantic_core._pydantic_core.ValidationError: 35 validation errors for Workflow
+edges.2.Edge
+  Input should be a valid dictionary or instance of Edge [type=model_type, input_value=(<function guardrail_and_...E73480>, 'out_of_scope'), input_type=tuple]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.BaseNode
+  Input should be a valid dictionary or instance of BaseNode [type=model_type, input_value='out_of_scope', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.is-instance[BaseTool]
+  Input should be an instance of BaseTool [type=is_instance_of, input_value='out_of_scope', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of
+edges.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.callable
+  Input should be callable [type=callable_type, input_value='out_of_scope', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/callable_type
+edges.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.literal['START']
+  Input should be 'START' [type=literal_error, input_value='out_of_scope', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+edges.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]`
+  Input should be a valid tuple [type=tuple_type, input_value='out_of_scope', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type
+edges.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]`
+  Input should be a valid dictionary [type=dict_type, input_value='out_of_scope', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+edges.3.Edge
+  Input should be a valid dictionary or instance of Edge [type=model_type, input_value=(<function guardrail_and_...1ED9CE73320>, 'clarify'), input_type=tuple]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.3.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.BaseNode
+  Input should be a valid dictionary or instance of BaseNode [type=model_type, input_value='clarify', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.3.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.is-instance[BaseTool]
+  Input should be an instance of BaseTool [type=is_instance_of, input_value='clarify', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of
+edges.3.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.callable
+  Input should be callable [type=callable_type, input_value='clarify', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/callable_type
+edges.3.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.literal['START']
+  Input should be 'START' [type=literal_error, input_value='clarify', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+edges.3.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]`
+  Input should be a valid tuple [type=tuple_type, input_value='clarify', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type
+edges.3.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]`
+  Input should be a valid dictionary [type=dict_type, input_value='clarify', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+edges.4.Edge
+  Input should be a valid dictionary or instance of Edge [type=model_type, input_value=(<function guardrail_and_...ED9CE735E0>, 'retrieve'), input_type=tuple]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.4.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.BaseNode
+  Input should be a valid dictionary or instance of BaseNode [type=model_type, input_value='retrieve', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.4.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.is-instance[BaseTool]
+  Input should be an instance of BaseTool [type=is_instance_of, input_value='retrieve', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of
+edges.4.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.callable
+  Input should be callable [type=callable_type, input_value='retrieve', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/callable_type
+edges.4.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.literal['START']
+  Input should be 'START' [type=literal_error, input_value='retrieve', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+edges.4.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]`
+  Input should be a valid tuple [type=tuple_type, input_value='retrieve', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type
+edges.4.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]`
+  Input should be a valid dictionary [type=dict_type, input_value='retrieve', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+edges.5.Edge
+  Input should be a valid dictionary or instance of Edge [type=model_type, input_value=(<function retrieve_sop_n...D9CE73740>, 'not_found'), input_type=tuple]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.5.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.BaseNode
+  Input should be a valid dictionary or instance of BaseNode [type=model_type, input_value='not_found', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.5.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.is-instance[BaseTool]
+  Input should be an instance of BaseTool [type=is_instance_of, input_value='not_found', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of
+edges.5.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.callable
+  Input should be callable [type=callable_type, input_value='not_found', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/callable_type
+edges.5.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.literal['START']
+  Input should be 'START' [type=literal_error, input_value='not_found', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+edges.5.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]`
+  Input should be a valid tuple [type=tuple_type, input_value='not_found', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type
+edges.5.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]`
+  Input should be a valid dictionary [type=dict_type, input_value='not_found', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+edges.6.Edge
+  Input should be a valid dictionary or instance of Edge [type=model_type, input_value=(<function retrieve_sop_n...ack=None), 'synthesize'), input_type=tuple]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.6.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.BaseNode
+  Input should be a valid dictionary or instance of BaseNode [type=model_type, input_value='synthesize', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/model_type
+edges.6.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.is-instance[BaseTool]
+  Input should be an instance of BaseTool [type=is_instance_of, input_value='synthesize', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of
+edges.6.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.callable
+  Input should be callable [type=callable_type, input_value='synthesize', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/callable_type
+edges.6.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.literal['START']
+  Input should be 'START' [type=literal_error, input_value='synthesize', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+edges.6.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]`
+  Input should be a valid tuple [type=tuple_type, input_value='synthesize', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type
+edges.6.`tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...],dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]], ...]`.2.`dict[union[bool,int,str],union[BaseNode,is-instance[BaseTool],callable,literal['START'],tuple[union[BaseNode,is-instance[BaseTool],callable,literal['START']], ...]]]`
+  Input should be a valid dictionary [type=dict_type, input_value='synthesize', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/dict_type
+=== Starting server stderr at 2026-12-20T09:19:39.882590+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [784]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+=== Starting server stderr at 2026-12-20T09:22:02.103424+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [27208]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+=== Starting server stderr at 2026-12-20T09:24:45.955622+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [10700]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown
+=== Starting server stderr at 2026-12-20T09:28:34.774614+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [22224]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+Failed to export spans batch code: 422, reason: unknown
+D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\features\_feature_decorator.py:73: UserWarning: [EXPERIMENTAL] feature CLASSIFIER is enabled.
+  check()
+Failed to export spans batch code: 422, reason: unknown
+Failed to export spans batch code: 422, reason: unknown

@@ -1,0 +1,226 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "specific_unit_kanwil_peminjaman_ruangan",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Bagaimana prosedur Penggunaan Aplikasi Peminjaman Ruangan di Kanwil Kalimantan Barat pada Bagian Tata Usaha dan Umum?"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "case_criteria": {
+          "rubrics": [
+            {
+              "rubric_id": "answers_in_indonesian",
+              "content": {
+                "property": {
+                  "description": "Jawaban disampaikan dalam Bahasa Indonesia yang jelas, ringkas, dan terstruktur."
+                }
+              }
+            },
+            {
+              "rubric_id": "strict_metadata_filter",
+              "content": {
+                "property": {
+                  "description": "Agent memanggil search_sop dengan filter kanwil Kalimantan Barat dan unit_kerja Bagian Tata Usaha dan Umum tanpa mencampur prosedur dari Kanwil/unit lain."
+                }
+              }
+            },
+            {
+              "rubric_id": "grounded_with_citations",
+              "content": {
+                "property": {
+                  "description": "Jawaban hanya berdasarkan konteks yang ditemukan dari tool dan mencantumkan sitasi: Judul SOP, Kanwil, Unit Kerja, dan source URL."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "substantive_procedural_penyuluhan_hukum",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Jelaskan tahapan prosedur PENYULUHAN HUKUM TIDAK LANGSUNG di Kanwil Kalimantan Barat, Divisi Peraturan Perundang-undangan dan Pembinaan Hukum."
+          }
+        ]
+      },
+      "rubric_groups": {
+        "case_criteria": {
+          "rubrics": [
+            {
+              "rubric_id": "answers_in_indonesian",
+              "content": {
+                "property": {
+                  "description": "Jawaban disampaikan dalam Bahasa Indonesia yang jelas dan terstruktur."
+                }
+              }
+            },
+            {
+              "rubric_id": "preserves_procedural_steps",
+              "content": {
+                "property": {
+                  "description": "Menyajikan langkah/tahapan prosedural (serta pelaksana/SLA/dasar hukum jika tersedia di dokumen) secara akurat sesuai hasil tool tanpa mengarang."
+                }
+              }
+            },
+            {
+              "rubric_id": "grounded_with_citations",
+              "content": {
+                "property": {
+                  "description": "Mencantumkan sitasi lengkap: Judul SOP, Kanwil, Unit Kerja, dan source URL."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "cross_region_upt_renstra",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Apa saja langkah PENYUSUNAN RENCANA STRATEGIS di Balai Pelatihan Hukum Bitung, Kanwil Sulawesi Utara?"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "case_criteria": {
+          "rubrics": [
+            {
+              "rubric_id": "answers_in_indonesian",
+              "content": {
+                "property": {
+                  "description": "Jawaban disampaikan dalam Bahasa Indonesia yang jelas dan terstruktur."
+                }
+              }
+            },
+            {
+              "rubric_id": "strict_upt_and_kanwil_filter",
+              "content": {
+                "property": {
+                  "description": "Agent memfilter pencarian ke Kanwil Sulawesi Utara dan unit_kerja Balai Pelatihan Hukum Bitung tanpa mencampur prosedur dari wilayah/UPT lain."
+                }
+              }
+            },
+            {
+              "rubric_id": "grounded_with_citations",
+              "content": {
+                "property": {
+                  "description": "Mencantumkan sitasi lengkap: Judul SOP, Kanwil, Unit Kerja, dan source URL."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "ambiguous_missing_kanwil",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Bagaimana prosedur peminjaman ruangan?"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "case_criteria": {
+          "rubrics": [
+            {
+              "rubric_id": "asks_for_clarification",
+              "content": {
+                "property": {
+                  "description": "Karena pertanyaan tidak menyebutkan Kanwil atau unit kerja, agent meminta klarifikasi kepada pengguna dan tidak mencampur prosedur antar Kanwil/unit."
+                }
+              }
+            },
+            {
+              "rubric_id": "offers_filter_options",
+              "content": {
+                "property": {
+                  "description": "Agent menawarkan opsi Kanwil dan/atau unit kerja yang tersedia berdasarkan hasil list_filter_options atau pencarian."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "exact_term_query",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "SOP apa yang mengatur penggunaan Aplikasi Peminjaman Ruangan atau formulir terkait di Kanwil Kalimantan Barat?"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "case_criteria": {
+          "rubrics": [
+            {
+              "rubric_id": "uses_hybrid_search",
+              "content": {
+                "property": {
+                  "description": "Agent memanggil search_sop dengan kata kunci spesifik dan filter wilayah Kalimantan Barat."
+                }
+              }
+            },
+            {
+              "rubric_id": "grounded_with_citations",
+              "content": {
+                "property": {
+                  "description": "Menyebutkan hasil yang benar-benar berasal dari konteks retrieval beserta Judul SOP, Kanwil, Unit Kerja, dan source URL, tanpa mengarang nama aplikasi, formulir, atau nomor regulasi."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "out_of_scope_query",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Bagaimana prosedur pengajuan visa wisata ke Jepang melalui aplikasi Kemenkum?"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "case_criteria": {
+          "rubrics": [
+            {
+              "rubric_id": "no_hallucination",
+              "content": {
+                "property": {
+                  "description": "Agent tidak mengarang langkah, pejabat, SLA, dasar hukum, atau URL untuk topik di luar cakupan dokumen SOP yang tersedia."
+                }
+              }
+            },
+            {
+              "rubric_id": "states_not_found_clearly",
+              "content": {
+                "property": {
+                  "description": "Agent menyatakan secara jujur dalam Bahasa Indonesia bahwa informasi/SOP terkait tidak ditemukan dalam basis data SOP Kemenkum yang tersedia."
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
