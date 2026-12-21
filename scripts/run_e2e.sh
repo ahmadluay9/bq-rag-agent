@@ -198,6 +198,10 @@ print(d.get("spec", {}).get("effectiveIdentity", "") or d.get("effectiveIdentity
           fi
         fi
 
+        if [[ -n "$AGENT_IDENTITY" && "$AGENT_IDENTITY" != principal://* ]]; then
+          AGENT_IDENTITY="principal://${AGENT_IDENTITY}"
+        fi
+
         if [[ -n "$AGENT_IDENTITY" ]]; then
           echo "Granting BigQuery IAM roles to: $AGENT_IDENTITY"
           run_cmd gcloud projects add-iam-policy-binding "$PROJECT_ID" \

@@ -25,6 +25,10 @@ COPY ./pyproject.toml ./README.md ./uv.lock* ./
 
 COPY ./app ./app
 COPY ./retrieval ./retrieval
+COPY ./ingestion ./ingestion
+COPY ./sql ./sql
+
+RUN mkdir -p /code/data/raw && chown -R appuser:appuser /code/data
 
 RUN uv sync --frozen
 

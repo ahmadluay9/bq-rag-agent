@@ -27,6 +27,7 @@ from app.app_utils.a2a import attach_a2a_routes
 from app.app_utils.reasoning_engine_adapter import (
     attach_reasoning_engine_routes,
 )
+from app.app_utils.telemetry import setup_mlflow_otlp_tracing
 
 load_dotenv()
 allow_origins = (
@@ -77,6 +78,7 @@ app.description = "API for interacting with the Agent bq-rag-agent"
 # Proxy routes so the Google Cloud console playground (reasoning_engine SDK) can
 # talk to this agent alongside the native adk_api routes.
 attach_reasoning_engine_routes(app)
+setup_mlflow_otlp_tracing(service_name="kemenkum-sop-rag-agent")
 
 
 # Main execution

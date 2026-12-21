@@ -1,5 +1,5 @@
 {
-  "displayName": "Kemenkum SOP Sync Job - Failure or Circuit Breaker Alert",
+  "displayName": "Kemenkum SOP Sync Job - Failure Alert",
   "combiner": "OR",
   "conditions": [
     {
@@ -19,22 +19,13 @@
           "count": 1
         }
       }
-    },
-    {
-      "displayName": "Circuit breaker triggered during SOP sync",
-      "conditionMatchedLog": {
-        "filter": "resource.type = \"cloud_run_job\" AND resource.labels.job_name = \"kemenkum-sop-sync\" AND textPayload =~ \"Circuit breaker\""
-      }
     }
   ],
   "alertStrategy": {
-    "autoClose": "604800s",
-    "notificationRateLimit": {
-      "period": "3600s"
-    }
+    "autoClose": "604800s"
   },
   "documentation": {
-    "content": "Pipeline sinkronisasi SOP Kemenkum (`kemenkum-sop-sync`) gagal atau memicu circuit breaker. Periksa tabel BigQuery `kemenkum_sop_rag.ingestion_runs` dan log Cloud Run Job untuk detail.",
+    "content": "Pipeline sinkronisasi SOP Kemenkum (`kemenkum-sop-sync`) gagal. Periksa tabel BigQuery `kemenkum_sop_rag.ingestion_runs` dan log Cloud Run Job untuk detail.",
     "mimeType": "text/markdown"
   },
   "enabled": true

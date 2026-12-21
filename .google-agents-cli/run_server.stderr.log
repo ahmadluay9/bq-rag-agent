@@ -732,3 +732,13 @@ D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\features\_feature_de
 Failed to export spans batch code: 422, reason: unknown
 Failed to export spans batch code: 422, reason: unknown
 Failed to export spans batch code: 422, reason: unknown
+=== Starting server stderr at 2026-12-21T01:17:24.174628+00:00 ===
+Command: uv run uvicorn app.fast_api_app:app --host 127.0.0.1 --port 18080
+INFO:     Started server process [11252]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+D:\Projects\bq-rag-agent\.venv\Lib\site-packages\google\adk\features\_feature_decorator.py:73: UserWarning: [EXPERIMENTAL] feature CLASSIFIER is enabled.
+  check()
+Failed to export spans batch due to timeout, max retries or shutdown.
+Failed to export spans batch due to timeout, max retries or shutdown.

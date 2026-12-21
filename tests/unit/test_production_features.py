@@ -78,8 +78,14 @@ def test_verify_grounding_node_silent_when_grounded():
 
 
 def test_alert_policy_json_valid():
-    policy_path = Path("infra/alert_policy.json")
-    data = json.loads(policy_path.read_text(encoding="utf-8"))
-    assert data["enabled"] is True
-    assert len(data["conditions"]) == 2
-    assert data["combiner"] == "OR"
+    failure_policy = json.loads(Path("infra/alert_policy.json").read_text(encoding="utf-8"))
+    assert failure_policy["enabled"] is True
+    assert len(failure_policy["conditions"]) == 1
+    assert "conditionThreshold" in failure_policy["conditions"][0]
+    assert failure_policy["combiner"] == "OR"
+
+    cb_policy = json.loads(Path("infra/alert_policy_circuit_breaker.json").read_text(encoding="utf-8"))
+    assert cb_policy["enabled"] is True
+    assert len(cb_policy["conditions"]) == 1
+    assert "conditionMatchedLog" in cb_policy["conditions"][0]
+    assert cb_policy["combiner"] == "OR"
