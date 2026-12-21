@@ -1,0 +1,19 @@
+flowchart TD
+    START(["START (User Query + Session State)"])
+    EXT["extract_scope<br/>(LlmAgent: gemini-3.5-flash-lite)<br/>output_schema=ScopeExtraction"]
+    GRD{"guardrail_and_route<br/>(GeminiDecisionsClassifier: gemini-decision-2,<br/>0 output tokens + active state_delta)"}
+    OOS["out_of_scope_response<br/>(Decline politely, no hallucination)"]
+    CLR["clarify_response<br/>(Calls list_filter_options;<br/>asks for Kanwil / Unit Kerja)"]
+    RET["retrieve_sop_node<br/>(Emits ADK tool trace events:<br/>search_sop + get_sop_by_id)"]
+    CHK{"Documents<br/>found?"}
+    NF["not_found_response<br/>(Explicitly state not found)"]
+    SYN["synthesize_answer<br/>(LlmAgent: gemini-3.5-flash-lite)<br/>Bahasa Indonesia + Daftar Pelaksana<br/>+ Citations & Source URL"]
+    VER["verify_grounding_node<br/>(GeminiDecisionsClassifier: gemini-decision-2,<br/>0 output tokens)"]
+    END(["END (Grounded Response + Updated state_delta)"])
+
+    START --> EXT --> GRD
+    GRD -->|"is_out_of_scope = true"| OOS --> END
+    GRD -->|"missing kanwil/unit_kerja<br/>(or reset_scope = true)"| CLR --> END
+    GRD -->|"scope valid / compare_targets"| RET --> CHK
+    CHK -->|"not_found"| NF --> END
+    CHK -->|"synthesize"| SYN --> VER --> END

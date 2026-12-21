@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph ING["1. Ingestion & Indexing (ingestion/)"]
+        SRC["sop.kemenkum.go.id<br/>(or local data/raw/)"]
+        CRAWL["crawler.py<br/>Polite 10-SOP Crawler<br/>(1 per Kanwil + Unit Kerja)"]
+        CHUNK["chunker.py<br/>Structure-Aware PDF Extractor<br/>& Chunker"]
+        EMB["pipeline.py<br/>Batch Embeddings<br/>gemini-embedding-001 (us-central1)<br/>+ HttpRetryOptions"]
+        SRC --> CRAWL --> CHUNK --> EMB
+    end
+
+    subgraph BQ["2. BigQuery Storage & Hybrid Search (sql/, retrieval/)"]
+        TBL[("kemenkum_sop_rag.sop_chunks<br/>CLUSTER BY kanwil, unit_kerja, status<br/>Idempotent Staging + MERGE")]
+        LEX["SEARCH + SEARCH INDEX<br/>(SOP codes, apps, forms, SLAs)"]
+        VEC["VECTOR_SEARCH<br/>(exact fallback for small datasets)"]
+        RRF["Reciprocal Rank Fusion (RRF)<br/>+ Strict Metadata Filtering"]
+        EMB --> TBL
+        TBL --> LEX
+        TBL --> VEC
+        LEX --> RRF
+        VEC --> RRF
+    end
+
+    subgraph RT["3. Google Cloud Agent Runtime (app/)"]
+        AR["ADK FastAPI / A2A Server<br/>(AGENT_IDENTITY + Least-Privilege BQ IAM)"]
+        WF["Deterministic ADK Graph Workflow<br/>gemini-3.5-flash-lite + gemini-decision-2"]
+        REG["Agent Registry<br/>(auto-registered on deploy)"]
+        AR --> WF
+        AR -.-> REG
+    end
+
+    subgraph OPS["4. Evaluation & Observability"]
+        EVAL["Vertex AI Evaluation Service<br/>(agents-cli eval, gemini-4-hydrogen judge)<br/>6/6 cases PASS (1.00)"]
+        MLF["MLflow Server<br/>OTLP/HTTP Traces & Spans"]
+    end
+
+    subgraph CLIENTS["5. Users & UI"]
+        ST["streamlit_app.py (Optional)<br/>Cascading Kanwil & Unit Kerja Filters"]
+        CLI["agents-cli run / API Clients"]
+    end
+
+    RRF <-->|"Parameterized SQL<br/>(maximum_bytes_billed)"| WF
+    ST -->|"POST /sessions + /run_sse<br/>(ADC / Bearer Token)"| AR
+    CLI --> AR
+    WF -->|"OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"| MLF
+    EVAL -.->|"Pre-deploy gate"| WF
